@@ -61,7 +61,7 @@ import torch; print('torch ok', torch.__version__); \
 import bpy; print('bpy ok', bpy.app.version); \
 import custom_rasterizer; print('custom_rasterizer ok'); \
 from DifferentiableRenderer import mesh_utils; print('mesh_utils ok'); \
-import mesh_inpaint_processor; print('InPaint ok'); \
+from DifferentiableRenderer.mesh_inpaint_processor import meshVerticeInpaint; print('InPaint ok'); \
 from textureGenPipeline import Hunyuan3DPaintPipeline; print('paint pipeline ok'); \
 from hy3dshape.pipelines import Hunyuan3DDiTFlowMatchingPipeline; print('shape pipeline ok')"
 
