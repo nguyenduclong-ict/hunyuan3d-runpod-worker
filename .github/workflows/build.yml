@@ -36,5 +36,5 @@ jobs:
           context: .
           push: true
           tags: |
-            ghcr.io/${{ github.repository }}:latest
-            ghcr.io/${{ github.repository }}:${{ github.sha }}
+            ghcr.io/nguyenduclong-ict/hunyuan3d-worker:latest
+            ghcr.io/nguyenduclong-ict/hunyuan3d-worker:${{ github.sha }}

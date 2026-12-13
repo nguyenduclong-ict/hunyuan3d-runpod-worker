@@ -31,3 +31,5 @@ timm
 torchdiffeq
 runpod
 Pillow
+
+bpy==4.0
