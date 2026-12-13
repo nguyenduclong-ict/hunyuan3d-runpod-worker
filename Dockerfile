@@ -14,6 +14,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         python3.11 python3.11-dev python3.11-distutils \
     && rm -rf /var/lib/apt/lists/* \
     && ln -sf /usr/bin/python3.11 /usr/local/bin/python \
+    && ln -sf /usr/bin/python3.11 /usr/local/bin/python3 \
+    && ln -sf /usr/bin/python3.11-config /usr/local/bin/python3-config \
     && wget -q https://bootstrap.pypa.io/get-pip.py -O /tmp/get-pip.py \
     && python /tmp/get-pip.py \
     && python -m pip install --upgrade setuptools wheel
@@ -43,6 +45,10 @@ RUN cd /workspace/Hunyuan3D-2.1/hy3dpaint/DifferentiableRenderer \
 RUN mkdir -p /workspace/Hunyuan3D-2.1/hy3dpaint/ckpt \
     && wget -q https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth \
         -O /workspace/Hunyuan3D-2.1/hy3dpaint/ckpt/RealESRGAN_x4plus.pth
+
+RUN mkdir -p /root/.u2net \
+    && wget -q https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2net.onnx \
+        -O /root/.u2net/u2net.onnx
 
 COPY handler.py /workspace/handler.py
 

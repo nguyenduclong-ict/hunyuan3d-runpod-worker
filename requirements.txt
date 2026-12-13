@@ -32,4 +32,4 @@ torchdiffeq
 runpod
 Pillow
 
-bpy==4.0
+bpy==4.2.0
