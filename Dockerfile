@@ -57,6 +57,7 @@ COPY handler.py /workspace/handler.py
 RUN cd /workspace/Hunyuan3D-2.1 && python -c "\
 import sys; \
 sys.path.insert(0, './hy3dshape'); sys.path.insert(0, './hy3dpaint'); \
+import torch; print('torch ok', torch.__version__); \
 import bpy; print('bpy ok', bpy.app.version); \
 import custom_rasterizer; print('custom_rasterizer ok'); \
 from DifferentiableRenderer import mesh_utils; print('mesh_utils ok'); \
