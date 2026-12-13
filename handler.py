@@ -84,10 +84,21 @@ def run_paint(mesh_path, image_path):
     log("loading paint pipeline")
     pipeline = Hunyuan3DPaintPipeline(conf)
     try:
-        out = os.path.join(WORK, "textured.glb")
-        result = pipeline(mesh_path=mesh_path, image_path=image_path,
-                          output_mesh_path=out)
-        return result if isinstance(result, str) and os.path.exists(result) else out
+        # Paint pipeline writes OBJ (+ textures) to output_mesh_path, then
+        # converts to GLB alongside it via bpy. It must get a .obj path:
+        # passing .glb would put OBJ text in a .glb file and the
+        # .obj->.glb rename inside would be a no-op.
+        out_obj = os.path.join(WORK, "textured.obj")
+        pipeline(mesh_path=mesh_path, image_path=image_path,
+                 output_mesh_path=out_obj)
+        out_glb = out_obj.replace(".obj", ".glb")
+        if not os.path.exists(out_glb):
+            raise RuntimeError(f"paint finished but no GLB at {out_glb}")
+        with open(out_glb, "rb") as f:
+            magic = f.read(4)
+        if magic != b"glTF":
+            raise RuntimeError(f"paint GLB has bad magic {magic!r}")
+        return out_glb
     finally:
         del pipeline
         free_gpu()

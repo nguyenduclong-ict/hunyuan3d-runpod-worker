@@ -33,3 +33,7 @@ runpod
 Pillow
 
 bpy==4.2.0
+pytorch-lightning==2.4.0
+torchmetrics==1.6.0
+pandas==2.2.2
+fast-simplification==0.1.12

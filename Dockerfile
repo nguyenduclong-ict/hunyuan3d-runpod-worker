@@ -53,18 +53,12 @@ RUN mkdir -p /root/.u2net \
         -O /root/.u2net/u2net.onnx
 
 COPY handler.py /workspace/handler.py
+COPY preflight.py /workspace/preflight.py
 
 # Preflight: fail the build here, not on a billed GPU job, if any part of
-# the paint import chain is broken.
-RUN cd /workspace/Hunyuan3D-2.1 && python -c "\
-import sys; \
-sys.path.insert(0, './hy3dshape'); sys.path.insert(0, './hy3dpaint'); \
-import torch; print('torch ok', torch.__version__); \
-import bpy; print('bpy ok', bpy.app.version); \
-import custom_rasterizer; print('custom_rasterizer ok'); \
-from DifferentiableRenderer import mesh_utils; print('mesh_utils ok'); \
-from DifferentiableRenderer.mesh_inpaint_processor import meshVerticeInpaint; print('InPaint ok'); \
-from textureGenPipeline import Hunyuan3DPaintPipeline; print('paint pipeline ok'); \
-from hy3dshape.pipelines import Hunyuan3DDiTFlowMatchingPipeline; print('shape pipeline ok', flush=True); import os; os._exit(0)"
+# the paint import chain is broken. Imports hunyuanpaintpbr deeply (where
+# pytorch_lightning hid), realesrgan/basicsr, pymeshlab/xatlas and
+# trimesh decimation, and exercises the CPU-safe pieces.
+RUN cd /workspace/Hunyuan3D-2.1 && python /workspace/preflight.py
 
 CMD ["python", "-u", "/workspace/handler.py"]
