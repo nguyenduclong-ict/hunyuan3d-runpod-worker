@@ -7,11 +7,16 @@ ENV DEBIAN_FRONTEND=noninteractive \
     TORCH_CUDA_ARCH_LIST="8.6;8.9"
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        python3.10 python3-pip python3.10-dev git wget \
+        software-properties-common git wget \
         libgl1 libglib2.0-0 libegl1 libgomp1 \
+    && add-apt-repository -y ppa:deadsnakes/ppa \
+    && apt-get update && apt-get install -y --no-install-recommends \
+        python3.11 python3.11-dev python3.11-distutils \
     && rm -rf /var/lib/apt/lists/* \
-    && ln -sf /usr/bin/python3.10 /usr/local/bin/python \
-    && python -m pip install --upgrade pip setuptools wheel
+    && ln -sf /usr/bin/python3.11 /usr/local/bin/python \
+    && wget -q https://bootstrap.pypa.io/get-pip.py -O /tmp/get-pip.py \
+    && python /tmp/get-pip.py \
+    && python -m pip install --upgrade setuptools wheel
 
 WORKDIR /workspace
 
