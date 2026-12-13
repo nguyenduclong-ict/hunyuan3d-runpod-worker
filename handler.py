@@ -114,24 +114,34 @@ def handler(job):
         log(f"shape done in {timings['shape_seconds']}s")
 
         final_path = shape_path
+        paint_error = None
         if want_texture:
             t = time.time()
-            final_path = run_paint(shape_path, clean_path)
-            timings["paint_seconds"] = round(time.time() - t, 1)
-            log(f"paint done in {timings['paint_seconds']}s")
+            try:
+                final_path = run_paint(shape_path, clean_path)
+                timings["paint_seconds"] = round(time.time() - t, 1)
+                log(f"paint done in {timings['paint_seconds']}s")
+            except Exception:
+                paint_error = traceback.format_exc()
+                log("paint failed, returning untextured shape:\n" + paint_error)
+                final_path = shape_path
 
         with open(final_path, "rb") as f:
             glb = f.read()
         timings["total_seconds"] = round(time.time() - started, 1)
-        return {
+        result = {
             "glb_gzip_base64": base64.b64encode(gzip.compress(glb)).decode(),
             "glb_bytes": len(glb),
-            "textured": bool(want_texture),
+            "textured": bool(want_texture and not paint_error),
             "timings": timings,
         }
+        if paint_error:
+            result["paint_error"] = paint_error
+        return result
     except Exception as e:
         traceback.print_exc()
         return {"error": f"{type(e).__name__}: {e}",
+                "traceback": traceback.format_exc(),
                 "timings": {"total_seconds": round(time.time() - started, 1)}}
 
 

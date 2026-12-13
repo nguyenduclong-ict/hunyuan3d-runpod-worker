@@ -52,4 +52,16 @@ RUN mkdir -p /root/.u2net \
 
 COPY handler.py /workspace/handler.py
 
+# Preflight: fail the build here, not on a billed GPU job, if any part of
+# the paint import chain is broken.
+RUN cd /workspace/Hunyuan3D-2.1 && python -c "\
+import sys; \
+sys.path.insert(0, './hy3dshape'); sys.path.insert(0, './hy3dpaint'); \
+import bpy; print('bpy ok', bpy.app.version); \
+import custom_rasterizer; print('custom_rasterizer ok'); \
+from DifferentiableRenderer import mesh_utils; print('mesh_utils ok'); \
+import mesh_inpaint_processor; print('InPaint ok'); \
+from textureGenPipeline import Hunyuan3DPaintPipeline; print('paint pipeline ok'); \
+from hy3dshape.pipelines import Hunyuan3DDiTFlowMatchingPipeline; print('shape pipeline ok')"
+
 CMD ["python", "-u", "/workspace/handler.py"]
