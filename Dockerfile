@@ -27,7 +27,7 @@ RUN pip install torch==2.5.1 torchvision==0.20.1 \
         --index-url https://download.pytorch.org/whl/cu124
 
 COPY requirements.txt /workspace/requirements.txt
-RUN pip install -r /workspace/requirements.txt
+RUN pip install --ignore-installed blinker && pip install -r /workspace/requirements.txt
 
 # Official Hunyuan3D-2.1 source, pinned.
 ARG HUNYUAN_COMMIT=82920d643c0dc2f7bfd7255f45f62d386edfe60c
