@@ -1,0 +1,44 @@
+FROM nvidia/cuda:12.4.1-devel-ubuntu22.04
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    HF_HOME=/workspace/.cache/huggingface \
+    TORCH_CUDA_ARCH_LIST="8.6;8.9"
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        python3.10 python3-pip python3.10-dev git wget \
+        libgl1 libglib2.0-0 libegl1 libgomp1 \
+    && rm -rf /var/lib/apt/lists/* \
+    && ln -sf /usr/bin/python3.10 /usr/local/bin/python \
+    && python -m pip install --upgrade pip setuptools wheel
+
+WORKDIR /workspace
+
+# PyTorch matching the version Tencent tests Hunyuan3D-2.1 with.
+RUN pip install torch==2.5.1 torchvision==0.20.1 \
+        --index-url https://download.pytorch.org/whl/cu124
+
+COPY requirements.txt /workspace/requirements.txt
+RUN pip install -r /workspace/requirements.txt
+
+# Official Hunyuan3D-2.1 source, pinned.
+ARG HUNYUAN_COMMIT=82920d643c0dc2f7bfd7255f45f62d386edfe60c
+RUN git clone https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1.git /workspace/Hunyuan3D-2.1 \
+    && cd /workspace/Hunyuan3D-2.1 \
+    && git checkout ${HUNYUAN_COMMIT} \
+    && rm -rf .git assets
+
+# Compile the two CUDA extensions the paint pipeline needs.
+RUN cd /workspace/Hunyuan3D-2.1/hy3dpaint/custom_rasterizer \
+    && pip install -e . --no-build-isolation
+RUN cd /workspace/Hunyuan3D-2.1/hy3dpaint/DifferentiableRenderer \
+    && bash compile_mesh_painter.sh
+
+RUN mkdir -p /workspace/Hunyuan3D-2.1/hy3dpaint/ckpt \
+    && wget -q https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth \
+        -O /workspace/Hunyuan3D-2.1/hy3dpaint/ckpt/RealESRGAN_x4plus.pth
+
+COPY handler.py /workspace/handler.py
+
+CMD ["python", "-u", "/workspace/handler.py"]
